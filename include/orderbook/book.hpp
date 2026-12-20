@@ -84,6 +84,18 @@ class OrderBook {
     // Orders resting at one price, in time priority. Empty if the level is empty.
     [[nodiscard]] std::vector<RestingOrder> orders_at(Side side, Price price) const;
 
+    // The resting order with this id, if it is on the book.
+    [[nodiscard]] std::optional<RestingOrder> find(OrderId id) const;
+
+    // The order at the front of the best level on `side`: the oldest bid at the
+    // best bid, or the oldest ask at the best ask. Used by the matching engine.
+    [[nodiscard]] std::optional<RestingOrder> front(Side side) const;
+
+    // Fills `quantity` of the front order on `side`. `quantity` must be positive
+    // and no larger than that order's open size. A full fill removes the order.
+    // A partial fill leaves it at the front of its queue, with priority kept.
+    void fill_front(Side side, Quantity quantity);
+
   private:
     using Level = std::list<RestingOrder>;
 
