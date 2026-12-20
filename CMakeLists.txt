@@ -38,11 +38,14 @@ add_library(orderbook_core
     src/message.cpp
     src/replay.cpp)
 add_library(orderbook::core ALIAS orderbook_core)
+# The Python module is a shared library, so the core objects must be PIC.
+set_target_properties(orderbook_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_include_directories(orderbook_core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_compile_features(orderbook_core PUBLIC cxx_std_20)
 ob_set_warnings(orderbook_core)
 
+option(OB_BUILD_PYTHON "Build the pybind11 module" OFF)
 option(OB_BUILD_BENCHMARKS "Build the Google Benchmark targets" OFF)
 option(OB_BUILD_TOOLS "Build the replay and message-generation tools" ON)
 if(OB_BUILD_TOOLS)
@@ -56,6 +59,10 @@ endif()
 
 if(OB_BUILD_BENCHMARKS)
     add_subdirectory(bench)
+endif()
+
+if(OB_BUILD_PYTHON)
+    add_subdirectory(python)
 endif()
 
 if(OB_BUILD_TESTS)

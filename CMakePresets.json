@@ -9,7 +9,8 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "OB_ENABLE_SANITIZERS": "ON",
-        "OB_WARNINGS_AS_ERRORS": "ON"
+        "OB_WARNINGS_AS_ERRORS": "ON",
+        "OB_BUILD_PYTHON": "ON"
       }
     },
     {
