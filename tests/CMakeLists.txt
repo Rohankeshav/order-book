@@ -14,7 +14,8 @@ include(GoogleTest)
 
 add_executable(orderbook_tests
     price_test.cpp
-    types_test.cpp)
+    types_test.cpp
+    book_test.cpp)
 target_link_libraries(orderbook_tests PRIVATE orderbook::core GTest::gtest_main)
 ob_set_warnings(orderbook_tests)
 gtest_discover_tests(orderbook_tests)

@@ -32,7 +32,8 @@ ob_enable_sanitizers()
 
 add_library(orderbook_core
     src/price.cpp
-    src/types.cpp)
+    src/types.cpp
+    src/book.cpp)
 add_library(orderbook::core ALIAS orderbook_core)
 target_include_directories(orderbook_core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/include")
