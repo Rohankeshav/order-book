@@ -10,9 +10,27 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Install Python headers
+        run: sudo apt-get update && sudo apt-get install -y python3-dev
       - name: Configure
         run: cmake --preset debug
       - name: Build
         run: cmake --build --preset debug -j
       - name: Test
         run: ctest --preset debug
+      - name: Python bindings
+        run: |
+          cmake -S . -B build/python -DCMAKE_BUILD_TYPE=Release -DOB_BUILD_PYTHON=ON -DOB_BUILD_TESTS=OFF -DOB_WARNINGS_AS_ERRORS=ON
+          cmake --build build/python -j
+          ORDERBOOK_MODULE_DIR=build/python/python ORDERBOOK_SAMPLE=data/sample_messages.txt python3 python/test_bindings.py
+
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake --preset release
+      - name: Build
+        run: cmake --build --preset release -j
+      - name: Test
+        run: ctest --preset release

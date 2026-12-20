@@ -1,11 +1,10 @@
 # order-book
 
-A C++20 limit order book and matching engine that replays recorded market-data messages and
-reports latency and throughput, with property tests that check it against a simple reference
-model.
+A C++20 limit order book and matching engine that replays message files and reports latency
+and throughput, with property tests that check it against a simple reference model.
 
-**Status: M6 of 7 (benchmarks).** Throughput, latency, and memory have been measured. Python
-bindings and the interview write-up are M7.
+**Status: M7 of 7.** The engine, replay, property tests, benchmarks, Python bindings, and CI
+are in place. The committed sample file is hand-written; it is not an exchange recording.
 
 ## Results
 
@@ -37,7 +36,8 @@ Memory, same binary, both runs: resident set grew 4448 kB while resting 50,000 b
 
 Requirements: CMake 3.25+ and a C++20 compiler (tested with GCC 13 and Clang 18). GoogleTest is
 downloaded automatically at configure time (pinned version and checksum). The Debug build needs
-the sanitizer runtimes; on Ubuntu, Clang needs `libclang-rt-18-dev` for them.
+the sanitizer runtimes; on Ubuntu, Clang needs `libclang-rt-18-dev` for them. The debug preset
+also builds the Python module, which needs Python 3 development headers (`python3-dev`).
 
 ```bash
 git clone https://github.com/Rohankeshav/order-book && cd order-book
@@ -52,6 +52,12 @@ cmake --preset release
 cmake --build --preset release -j
 ctest --preset release
 ./build/release/bench/orderbook_bench --benchmark_min_time=0.5s
+
+# Python bindings, Release build so the module imports without a sanitizer preload
+cmake -S . -B build/python -DCMAKE_BUILD_TYPE=Release -DOB_BUILD_PYTHON=ON -DOB_BUILD_TESTS=OFF
+cmake --build build/python -j
+ORDERBOOK_MODULE_DIR=build/python/python ORDERBOOK_SAMPLE=data/sample_messages.txt \
+  python3 python/test_bindings.py
 ```
 
 To pick a compiler, set `CXX` on the first configure, e.g. `CXX=g++ cmake --preset debug`.
@@ -84,6 +90,8 @@ synthetic file: `./build/debug/orderbook_generate 1 1000 /tmp/messages.txt`.
 | `tests/reference_engine.hpp`, `tests/property_test.cpp` | Reference model and randomized comparison |
 | `.github/workflows/ci.yml` | Debug build and tests under ASan and UBSan |
 | `bench/` | Google Benchmark driver and the naive `std::map` baseline |
+| `python/` | pybind11 module and smoke test |
+| `docs/INTERVIEW_PREP.md` | Resume bullets that use only the measured runs |
 | `tests/` | GoogleTest unit tests, plus `sanitizer_check.cpp`, which proves ASan/UBSan are really compiled in |
 | `cmake/` | Strict compiler warnings for our targets; sanitizers for Debug builds |
 | `CMakePresets.json` | `debug` and `release` configure/build/test presets |
@@ -94,7 +102,9 @@ Design decisions and alternatives are explained file by file in
 [docs/WALKTHROUGH_M3.md](docs/WALKTHROUGH_M3.md) and
 [docs/WALKTHROUGH_M4.md](docs/WALKTHROUGH_M4.md) and
 [docs/WALKTHROUGH_M5.md](docs/WALKTHROUGH_M5.md) and
-[docs/WALKTHROUGH_M6.md](docs/WALKTHROUGH_M6.md).
+[docs/WALKTHROUGH_M6.md](docs/WALKTHROUGH_M6.md) and
+[docs/WALKTHROUGH_M7.md](docs/WALKTHROUGH_M7.md). Interview notes are in
+[docs/INTERVIEW_PREP.md](docs/INTERVIEW_PREP.md).
 
 ## Roadmap
 
@@ -106,7 +116,7 @@ Design decisions and alternatives are explained file by file in
 - [x] **M5** Randomized/property tests against a reference model; sanitizer runs in CI
 - [x] **M6** Google Benchmark: messages/sec, p50/p99 per-message latency, memory per resting order,
       compared with a naive `std::map` book
-- [ ] **M7** pybind11 bindings, GitHub Actions, results README, interview prep
+- [x] **M7** pybind11 bindings, GitHub Actions, results README, interview prep
 
 ## License
 
