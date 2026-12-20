@@ -4,8 +4,9 @@ A C++20 limit order book and matching engine that replays recorded market-data m
 reports latency and throughput, with property tests that check it against a simple reference
 model.
 
-**Status: M1 of 7 (skeleton and core types).** There is no order book or matching yet, and no
-benchmark numbers. The results table below will be filled in from real measurements in M6.
+**Status: M2 of 7 (limit order book).** Orders can be added, cancelled, and modified. There is
+no matching yet, and no benchmark numbers. The results table below will be filled in from real
+measurements in M6.
 
 ## Results
 
@@ -35,27 +36,29 @@ To pick a compiler, set `CXX` on the first configure, e.g. `CXX=g++ cmake --pres
 Without presets, `cmake -B build && cmake --build build && ctest --test-dir build` also works and
 defaults to a sanitized Debug build.
 
-Checked on Ubuntu 24.04 with GCC 13.3.0 and Clang 18.1.3 (CMake 3.28.3): no warnings, 55 tests
-pass in Debug, 53 in Release (the two sanitizer self-checks only exist in Debug).
+Checked on Ubuntu 24.04 with GCC 13.3.0 and Clang 18.1.3 (CMake 3.28.3): no warnings, 69 tests
+pass in Debug, 67 in Release (the two sanitizer self-checks only exist in Debug).
 
-## What M1 contains
+## What is in the repo
 
 | Path | What it is |
 |---|---|
 | `include/orderbook/price.hpp`, `src/price.cpp` | `Price` as integer ticks; exact decimal-string parsing and formatting, no floating point anywhere |
 | `include/orderbook/types.hpp`, `src/types.cpp` | `OrderId`, `Quantity`, `Side`, `OrderType`, `Order`, `Trade`, and `validate()` |
+| `include/orderbook/book.hpp`, `src/book.cpp` | Limit order book: add, cancel, modify, price-time priority, best bid/ask |
 | `tests/` | GoogleTest unit tests, plus `sanitizer_check.cpp`, which proves ASan/UBSan are really compiled in |
 | `cmake/` | Strict compiler warnings for our targets; sanitizers for Debug builds |
 | `CMakePresets.json` | `debug` and `release` configure/build/test presets |
 
 Design decisions and alternatives are explained file by file in
-[docs/WALKTHROUGH_M1.md](docs/WALKTHROUGH_M1.md).
+[docs/WALKTHROUGH_M1.md](docs/WALKTHROUGH_M1.md) and
+[docs/WALKTHROUGH_M2.md](docs/WALKTHROUGH_M2.md).
 
 ## Roadmap
 
 - [x] **M1** Repo skeleton (CMake, warnings, sanitizers in Debug), order/trade types, integer-tick
       prices, basic tests
-- [ ] **M2** Order book: add, cancel and modify limit orders; price-time priority; best bid/ask
+- [x] **M2** Order book: add, cancel and modify limit orders; price-time priority; best bid/ask
 - [ ] **M3** Matching engine: market and limit orders, partial fills, trades emitted in order
 - [ ] **M4** Message replay from a recorded message file (source stated)
 - [ ] **M5** Randomized/property tests against a reference model; sanitizer runs in CI
