@@ -1,0 +1,11 @@
+# CMake build trees (all presets build under build/)
+build/
+cmake-build-*/
+
+# Editor and tool state
+.vscode/
+.idea/
+.cache/
+compile_commands.json
+*.swp
+.DS_Store
