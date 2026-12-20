@@ -162,6 +162,44 @@ std::vector<RestingOrder> OrderBook::snapshot() const {
     return out;
 }
 
+std::optional<RestingOrder> OrderBook::find(OrderId id) const {
+    const auto found = index_.find(id.value);
+    if (found == index_.end()) {
+        return std::nullopt;
+    }
+    return *found->second.position;
+}
+
+std::optional<RestingOrder> OrderBook::front(Side side) const {
+    if (side == Side::Buy) {
+        if (bids_.empty()) {
+            return std::nullopt;
+        }
+        return bids_.begin()->second.front();
+    }
+    if (asks_.empty()) {
+        return std::nullopt;
+    }
+    return asks_.begin()->second.front();
+}
+
+void OrderBook::fill_front(Side side, Quantity quantity) {
+    // Callers are the matching engine, which only fills a positive amount up to
+    // the resting size. A bad call is a bug in the engine, not a client error.
+    const std::optional<RestingOrder> order = front(side);
+    if (!order.has_value() || quantity.value <= 0 || quantity > order->quantity) {
+        return;
+    }
+    Level& level = level_for(side, order->price);
+    RestingOrder& resting = level.front();
+    resting.quantity.value -= quantity.value;
+    if (resting.quantity.value == 0) {
+        index_.erase(resting.id.value);
+        level.pop_front();
+        erase_if_empty(side, order->price);
+    }
+}
+
 std::vector<RestingOrder> OrderBook::orders_at(Side side, Price price) const {
     const Level* level = find_level(side, price);
     if (level == nullptr) {
