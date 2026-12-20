@@ -16,7 +16,10 @@ add_executable(orderbook_tests
     price_test.cpp
     types_test.cpp
     book_test.cpp
-    matching_test.cpp)
+    matching_test.cpp
+    replay_test.cpp)
+target_compile_definitions(orderbook_tests PRIVATE
+    OB_SAMPLE_PATH="${CMAKE_SOURCE_DIR}/data/sample_messages.txt")
 target_link_libraries(orderbook_tests PRIVATE orderbook::core GTest::gtest_main)
 ob_set_warnings(orderbook_tests)
 gtest_discover_tests(orderbook_tests)

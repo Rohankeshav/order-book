@@ -1,0 +1,12 @@
+# order-book message file
+# source: written by hand for this repository, not a recording from an exchange
+# Prices are integer ticks. See docs/WALKTHROUGH_M4.md for the grammar.
+A 1 B 10000 10
+A 2 B 10000 5
+A 3 S 10010 8
+A 4 S 10000 12
+K 5 B 4
+M 2 10010 5
+C 3
+A 6 S 10020 7
+C 99

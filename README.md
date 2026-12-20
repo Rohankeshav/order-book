@@ -4,9 +4,10 @@ A C++20 limit order book and matching engine that replays recorded market-data m
 reports latency and throughput, with property tests that check it against a simple reference
 model.
 
-**Status: M3 of 7 (matching engine).** Limit and market orders match against the book, with
-partial fills and trades emitted in order. There are no benchmark numbers yet. The results
-table below will be filled in from real measurements in M6.
+**Status: M4 of 7 (message replay).** A message file can be replayed through the matching
+engine. The committed sample is hand-written; `orderbook_generate` writes synthetic files.
+There are no benchmark numbers yet. The results table below will be filled in from real
+measurements in M6.
 
 ## Results
 
@@ -36,8 +37,17 @@ To pick a compiler, set `CXX` on the first configure, e.g. `CXX=g++ cmake --pres
 Without presets, `cmake -B build && cmake --build build && ctest --test-dir build` also works and
 defaults to a sanitized Debug build.
 
-Checked on Ubuntu 24.04 with GCC 13.3.0 and Clang 18.1.3 (CMake 3.28.3): no warnings, 82 tests
-pass in Debug (the two sanitizer self-checks only exist in Debug).
+Checked on Ubuntu 24.04 with Clang 18.1.3 (CMake 3.28.3): no warnings, 86 tests pass in Debug
+(the two sanitizer self-checks only exist in Debug).
+
+Replay the sample file:
+
+```bash
+./build/debug/orderbook_replay data/sample_messages.txt
+```
+
+The sample is hand-written for this repository. It is not an exchange recording. To write a
+synthetic file: `./build/debug/orderbook_generate 1 1000 /tmp/messages.txt`.
 
 ## What is in the repo
 
@@ -47,6 +57,9 @@ pass in Debug (the two sanitizer self-checks only exist in Debug).
 | `include/orderbook/types.hpp`, `src/types.cpp` | `OrderId`, `Quantity`, `Side`, `OrderType`, `Order`, `Trade`, and `validate()` |
 | `include/orderbook/book.hpp`, `src/book.cpp` | Limit order book: add, cancel, modify, price-time priority, best bid/ask |
 | `include/orderbook/matching.hpp`, `src/matching.cpp` | Matching engine: limit and market orders, partial fills, trades in order |
+| `include/orderbook/message.hpp`, `src/message.cpp`, `src/replay.cpp` | Message file parser and replay loop |
+| `tools/replay_main.cpp`, `tools/generate_main.cpp` | `orderbook_replay` and `orderbook_generate` |
+| `data/sample_messages.txt` | Hand-written sample message file |
 | `tests/` | GoogleTest unit tests, plus `sanitizer_check.cpp`, which proves ASan/UBSan are really compiled in |
 | `cmake/` | Strict compiler warnings for our targets; sanitizers for Debug builds |
 | `CMakePresets.json` | `debug` and `release` configure/build/test presets |
@@ -54,7 +67,8 @@ pass in Debug (the two sanitizer self-checks only exist in Debug).
 Design decisions and alternatives are explained file by file in
 [docs/WALKTHROUGH_M1.md](docs/WALKTHROUGH_M1.md) and
 [docs/WALKTHROUGH_M2.md](docs/WALKTHROUGH_M2.md) and
-[docs/WALKTHROUGH_M3.md](docs/WALKTHROUGH_M3.md).
+[docs/WALKTHROUGH_M3.md](docs/WALKTHROUGH_M3.md) and
+[docs/WALKTHROUGH_M4.md](docs/WALKTHROUGH_M4.md).
 
 ## Roadmap
 
@@ -62,7 +76,7 @@ Design decisions and alternatives are explained file by file in
       prices, basic tests
 - [x] **M2** Order book: add, cancel and modify limit orders; price-time priority; best bid/ask
 - [x] **M3** Matching engine: market and limit orders, partial fills, trades emitted in order
-- [ ] **M4** Message replay from a recorded message file (source stated)
+- [x] **M4** Message replay from a message file (hand-written sample; generator for synthetic files)
 - [ ] **M5** Randomized/property tests against a reference model; sanitizer runs in CI
 - [ ] **M6** Google Benchmark: messages/sec, p50/p99 per-message latency, memory per resting order,
       compared with a naive `std::map` book

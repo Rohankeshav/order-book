@@ -34,12 +34,24 @@ add_library(orderbook_core
     src/price.cpp
     src/types.cpp
     src/book.cpp
-    src/matching.cpp)
+    src/matching.cpp
+    src/message.cpp
+    src/replay.cpp)
 add_library(orderbook::core ALIAS orderbook_core)
 target_include_directories(orderbook_core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_compile_features(orderbook_core PUBLIC cxx_std_20)
 ob_set_warnings(orderbook_core)
+
+option(OB_BUILD_TOOLS "Build the replay and message-generation tools" ON)
+if(OB_BUILD_TOOLS)
+    add_executable(orderbook_replay tools/replay_main.cpp)
+    target_link_libraries(orderbook_replay PRIVATE orderbook::core)
+    ob_set_warnings(orderbook_replay)
+
+    add_executable(orderbook_generate tools/generate_main.cpp)
+    ob_set_warnings(orderbook_generate)
+endif()
 
 if(OB_BUILD_TESTS)
     enable_testing()
