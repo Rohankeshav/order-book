@@ -19,7 +19,8 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
         "OB_ENABLE_SANITIZERS": "OFF",
-        "OB_WARNINGS_AS_ERRORS": "ON"
+        "OB_WARNINGS_AS_ERRORS": "ON",
+        "OB_BUILD_BENCHMARKS": "ON"
       }
     }
   ],

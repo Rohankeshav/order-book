@@ -18,7 +18,9 @@ add_executable(orderbook_tests
     book_test.cpp
     matching_test.cpp
     replay_test.cpp
-    property_test.cpp)
+    property_test.cpp
+    naive_agree_test.cpp)
+target_include_directories(orderbook_tests PRIVATE "${CMAKE_SOURCE_DIR}/bench")
 target_compile_definitions(orderbook_tests PRIVATE
     OB_SAMPLE_PATH="${CMAKE_SOURCE_DIR}/data/sample_messages.txt")
 target_link_libraries(orderbook_tests PRIVATE orderbook::core GTest::gtest_main)

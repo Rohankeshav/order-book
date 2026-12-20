@@ -4,13 +4,34 @@ A C++20 limit order book and matching engine that replays recorded market-data m
 reports latency and throughput, with property tests that check it against a simple reference
 model.
 
-**Status: M5 of 7 (property tests).** Randomized tests compare the engine with a simple
-reference model, and CI runs the Debug build under sanitizers. There are no benchmark numbers
-yet. The results table below will be filled in from real measurements in M6.
+**Status: M6 of 7 (benchmarks).** Throughput, latency, and memory have been measured. Python
+bindings and the interview write-up are M7.
 
 ## Results
 
-Not measured yet. Benchmarks arrive in M6, reported with the compiler, flags and hardware used.
+Measured on 2026-12-19 with the Release preset: Clang 18.1.3, `-O3 -DNDEBUG`, sanitizers off.
+Hardware reported by the benchmark binary: 4 CPUs at 2400 MHz, L1 data 48 KiB, L2 2048 KiB,
+L3 327680 KiB. The CPU model string on this machine is `Intel(R) Xeon(R) Processor`, under KVM.
+Workload: 100,000 messages from seed 1.
+
+Two consecutive runs of `./build/release/bench/orderbook_bench --benchmark_min_time=0.5s`:
+
+| Run | Engine | Google Benchmark throughput | p50 | p99 | Timed-loop messages/sec |
+|---|---|---:|---:|---:|---:|
+| 1 | MatchingEngine | 6.45026M/s | 152 ns | 634 ns | 4.39635e+06 |
+| 1 | NaiveEngine | 381.089k/s | 2044 ns | 4552 ns | 442269 |
+| 2 | MatchingEngine | 6.67248M/s | 154 ns | 664 ns | 4.18565e+06 |
+| 2 | NaiveEngine | 454.381k/s | 2033 ns | 5165 ns | 435449 |
+
+Google Benchmark throughput times the whole replay. The p50, p99, and timed-loop messages/sec
+come from timing each message with `steady_clock`, so they include the cost of two clock reads
+per message.
+
+Memory, same binary, both runs: resident set grew 4448 kB while resting 50,000 bids, which is
+91.095 bytes per resting order. That includes allocator, list, map, and index overhead.
+
+`NaiveEngineTest.AgreesWithMatchingEngineOnAGeneratedWorkload` checks that the naive engine and
+`MatchingEngine` emit the same trades on 5,000 generated messages.
 
 ## Quick start
 
@@ -30,14 +51,15 @@ ctest --preset debug
 cmake --preset release
 cmake --build --preset release -j
 ctest --preset release
+./build/release/bench/orderbook_bench --benchmark_min_time=0.5s
 ```
 
 To pick a compiler, set `CXX` on the first configure, e.g. `CXX=g++ cmake --preset debug`.
 Without presets, `cmake -B build && cmake --build build && ctest --test-dir build` also works and
 defaults to a sanitized Debug build.
 
-Checked on Ubuntu 24.04 with Clang 18.1.3 and GCC 13.3.0 (CMake 3.28.3): no warnings, 88 tests
-pass in Debug (the two sanitizer self-checks only exist in Debug).
+Checked on Ubuntu 24.04 with Clang 18.1.3 (CMake 3.28.3): no warnings, 89 tests pass in Debug
+(the two sanitizer self-checks only exist in Debug).
 
 Replay the sample file:
 
@@ -61,6 +83,7 @@ synthetic file: `./build/debug/orderbook_generate 1 1000 /tmp/messages.txt`.
 | `data/sample_messages.txt` | Hand-written sample message file |
 | `tests/reference_engine.hpp`, `tests/property_test.cpp` | Reference model and randomized comparison |
 | `.github/workflows/ci.yml` | Debug build and tests under ASan and UBSan |
+| `bench/` | Google Benchmark driver and the naive `std::map` baseline |
 | `tests/` | GoogleTest unit tests, plus `sanitizer_check.cpp`, which proves ASan/UBSan are really compiled in |
 | `cmake/` | Strict compiler warnings for our targets; sanitizers for Debug builds |
 | `CMakePresets.json` | `debug` and `release` configure/build/test presets |
@@ -70,7 +93,8 @@ Design decisions and alternatives are explained file by file in
 [docs/WALKTHROUGH_M2.md](docs/WALKTHROUGH_M2.md) and
 [docs/WALKTHROUGH_M3.md](docs/WALKTHROUGH_M3.md) and
 [docs/WALKTHROUGH_M4.md](docs/WALKTHROUGH_M4.md) and
-[docs/WALKTHROUGH_M5.md](docs/WALKTHROUGH_M5.md).
+[docs/WALKTHROUGH_M5.md](docs/WALKTHROUGH_M5.md) and
+[docs/WALKTHROUGH_M6.md](docs/WALKTHROUGH_M6.md).
 
 ## Roadmap
 
@@ -80,7 +104,7 @@ Design decisions and alternatives are explained file by file in
 - [x] **M3** Matching engine: market and limit orders, partial fills, trades emitted in order
 - [x] **M4** Message replay from a message file (hand-written sample; generator for synthetic files)
 - [x] **M5** Randomized/property tests against a reference model; sanitizer runs in CI
-- [ ] **M6** Google Benchmark: messages/sec, p50/p99 per-message latency, memory per resting order,
+- [x] **M6** Google Benchmark: messages/sec, p50/p99 per-message latency, memory per resting order,
       compared with a naive `std::map` book
 - [ ] **M7** pybind11 bindings, GitHub Actions, results README, interview prep
 

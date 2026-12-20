@@ -43,6 +43,7 @@ target_include_directories(orderbook_core PUBLIC
 target_compile_features(orderbook_core PUBLIC cxx_std_20)
 ob_set_warnings(orderbook_core)
 
+option(OB_BUILD_BENCHMARKS "Build the Google Benchmark targets" OFF)
 option(OB_BUILD_TOOLS "Build the replay and message-generation tools" ON)
 if(OB_BUILD_TOOLS)
     add_executable(orderbook_replay tools/replay_main.cpp)
@@ -51,6 +52,10 @@ if(OB_BUILD_TOOLS)
 
     add_executable(orderbook_generate tools/generate_main.cpp)
     ob_set_warnings(orderbook_generate)
+endif()
+
+if(OB_BUILD_BENCHMARKS)
+    add_subdirectory(bench)
 endif()
 
 if(OB_BUILD_TESTS)
