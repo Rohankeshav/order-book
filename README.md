@@ -1,2 +1,68 @@
 # order-book
-C++20 limit order book and matching engine with benchmarks.
+
+A C++20 limit order book and matching engine that replays recorded market-data messages and
+reports latency and throughput, with property tests that check it against a simple reference
+model.
+
+**Status: M1 of 7 (skeleton and core types).** There is no order book or matching yet, and no
+benchmark numbers. The results table below will be filled in from real measurements in M6.
+
+## Results
+
+Not measured yet. Benchmarks arrive in M6, reported with the compiler, flags and hardware used.
+
+## Quick start
+
+Requirements: CMake 3.25+ and a C++20 compiler (tested with GCC 13 and Clang 18). GoogleTest is
+downloaded automatically at configure time (pinned version and checksum). The Debug build needs
+the sanitizer runtimes; on Ubuntu, Clang needs `libclang-rt-18-dev` for them.
+
+```bash
+git clone https://github.com/Rohankeshav/order-book && cd order-book
+
+# Debug: AddressSanitizer + UndefinedBehaviorSanitizer, warnings as errors
+cmake --preset debug
+cmake --build --preset debug -j
+ctest --preset debug
+
+# Release: -O3, no sanitizers (what benchmarks will use)
+cmake --preset release
+cmake --build --preset release -j
+ctest --preset release
+```
+
+To pick a compiler, set `CXX` on the first configure, e.g. `CXX=g++ cmake --preset debug`.
+Without presets, `cmake -B build && cmake --build build && ctest --test-dir build` also works and
+defaults to a sanitized Debug build.
+
+Checked on Ubuntu 24.04 with GCC 13.3.0 and Clang 18.1.3 (CMake 3.28.3): no warnings, 55 tests
+pass in Debug, 53 in Release (the two sanitizer self-checks only exist in Debug).
+
+## What M1 contains
+
+| Path | What it is |
+|---|---|
+| `include/orderbook/price.hpp`, `src/price.cpp` | `Price` as integer ticks; exact decimal-string parsing and formatting, no floating point anywhere |
+| `include/orderbook/types.hpp`, `src/types.cpp` | `OrderId`, `Quantity`, `Side`, `OrderType`, `Order`, `Trade`, and `validate()` |
+| `tests/` | GoogleTest unit tests, plus `sanitizer_check.cpp`, which proves ASan/UBSan are really compiled in |
+| `cmake/` | Strict compiler warnings for our targets; sanitizers for Debug builds |
+| `CMakePresets.json` | `debug` and `release` configure/build/test presets |
+
+Design decisions and alternatives are explained file by file in
+[docs/WALKTHROUGH_M1.md](docs/WALKTHROUGH_M1.md).
+
+## Roadmap
+
+- [x] **M1** Repo skeleton (CMake, warnings, sanitizers in Debug), order/trade types, integer-tick
+      prices, basic tests
+- [ ] **M2** Order book: add, cancel and modify limit orders; price-time priority; best bid/ask
+- [ ] **M3** Matching engine: market and limit orders, partial fills, trades emitted in order
+- [ ] **M4** Message replay from a recorded message file (source stated)
+- [ ] **M5** Randomized/property tests against a reference model; sanitizer runs in CI
+- [ ] **M6** Google Benchmark: messages/sec, p50/p99 per-message latency, memory per resting order,
+      compared with a naive `std::map` book
+- [ ] **M7** pybind11 bindings, GitHub Actions, results README, interview prep
+
+## License
+
+MIT
